@@ -369,6 +369,9 @@ const PHOTOS = [
   {src:'img/p4.jpg', cap:'us ♡', alt:'Tanya and Shreyansh together'}
 ];
 
+/* start downloading photos while she types the password */
+PHOTOS.forEach(p => { const im = new Image(); im.src = p.src; });
+
 /* ---------- floating background ---------- */
 const fl = $('float'), sym = ['♡','✦','✿','♡','☁','✧'], cols = ['#ff8fb3','#cbb8ff','#ffc9a6','#a9d8ff','#ef5f8f','#b9eedb'];
 for (let i=0;i<16;i++){
