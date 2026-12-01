@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy Birthday Tanya</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Layout: a one-screen storybook — pastel slides that swap with Back / Next, one little game per page */
+:root{
+  --bg:#fff0f5; --bg-2:#ffe2ec;
+  --pink:#ff8fb3; --rose:#ef5f8f; --peach:#ffc9a6; --butter:#ffe59a;
+  --lilac:#cbb8ff; --mint:#b9eedb; --sky:#a9d8ff;
+  --cream:#fffaf5; --ink:#5b2c45; --ink-soft:#9a6a83;
+  --night:#2d1f4d;
+  --display:"Fredoka", "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --hand:"Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --body:"Quicksand", "Nunito", system-ui, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.5; -webkit-tap-highlight-color:transparent}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--rose); outline-offset:3px; border-radius:12px}
+
+#app{position:relative; height:100%; display:flex; flex-direction:column; overflow:hidden;
+  background:radial-gradient(60% 40% at 10% 10%, #ffd6e5 0%, transparent 70%), radial-gradient(50% 35% at 95% 30%, #e7dcff 0%, transparent 70%), radial-gradient(60% 40% at 30% 100%, #ffe6cf 0%, transparent 70%), var(--bg)}
+
+/* floating background bits */
+.float{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0}
+.float span{position:absolute; bottom:-40px; font-size:var(--s); color:var(--c); opacity:.55; animation:drift var(--t) linear infinite; animation-delay:var(--dl)}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--x),-55vh) rotate(20deg)}100%{transform:translate(0,-115vh) rotate(-10deg)}}
+
+/* deck + slides */
+.deck{position:relative; flex:1; min-height:0; z-index:1}
+.slide{position:absolute; inset:0; display:flex; overflow-y:auto; overflow-x:hidden;
+  padding-block:18px 10px; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+  opacity:0; visibility:hidden; transform:translateX(60px) scale(.94) rotate(1.5deg);
+  transition:opacity .45s ease, transform .55s cubic-bezier(.2,.9,.25,1.15), visibility 0s .55s}
+.slide.past{transform:translateX(-60px) scale(.94) rotate(-1.5deg)}
+.slide.active{opacity:1; visibility:visible; transform:none; transition:opacity .45s ease, transform .55s cubic-bezier(.2,.9,.25,1.15), visibility 0s}
+.in{margin:auto; width:100%; max-width:480px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center}
+.slide.active .rise{animation:rise .6s cubic-bezier(.2,.9,.3,1.3) both; animation-delay:calc(var(--d,0) * 110ms + 120ms)}
+@keyframes rise{from{opacity:0; transform:translateY(22px) scale(.92)}}
+
+.tag{display:inline-block; font-family:var(--display); font-weight:600; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--rose); background:#fff; padding:5px 12px; border-radius:999px; box-shadow:0 3px 0 #ffd0df}
+h1,h2{font-family:var(--display); font-weight:600; margin:0; line-height:1.1; text-wrap:balance; color:var(--ink)}
+h1{font-size:clamp(40px,12vw,60px)}
+h2{font-size:clamp(28px,8vw,38px)}
+.hl{color:var(--rose)}
+.sub{margin:0; color:var(--ink-soft); font-weight:600; font-size:15px; max-width:34ch}
+.hand{font-family:var(--hand); font-size:26px; line-height:1.2; margin:0}
+
+/* bottom bar */
+.bar{position:relative; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding-block:10px calc(12px + env(safe-area-inset-bottom,0px)); padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+.nav{border:0; border-radius:999px; padding:12px 20px; font-family:var(--display); font-weight:600; font-size:16px; min-width:96px; transition:transform .15s, opacity .3s}
+.nav:active{transform:scale(.94)}
+.back{background:#fff; color:var(--ink-soft); box-shadow:0 4px 0 #f3d3e0}
+.next{background:var(--rose); color:#fff; box-shadow:0 5px 0 #c2406e}
+.next.ready{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) scale(1.04)}}
+.nav.off{opacity:0; pointer-events:none}
+.dots{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+.dots i{width:8px; height:8px; border-radius:50%; background:#f5c6d6; transition:all .3s}
+.dots i.on{background:var(--rose); width:22px; border-radius:6px}
+
+/* ---- 0 lock ---- */
+.lock{font-size:58px; line-height:1; display:inline-block}
+.lock.shake{animation:shake .45s}
+.lock.open{animation:unlock .7s forwards}
+@keyframes shake{20%,60%{transform:translateX(-8px) rotate(-6deg)}40%,80%{transform:translateX(8px) rotate(6deg)}}
+@keyframes unlock{40%{transform:scale(1.3) rotate(-10deg)}100%{transform:scale(0) rotate(30deg); opacity:0}}
+.pins{display:flex; gap:12px}
+.pins b{width:18px; height:18px; border-radius:50%; border:3px solid var(--pink); background:#fff; transition:all .2s}
+.pins b.f{background:var(--pink); transform:scale(1.15)}
+.pins.bad b{border-color:var(--rose); animation:shake .4s}
+.pad{display:grid; grid-template-columns:repeat(3,64px); gap:10px; justify-content:center}
+.pad button{height:58px; border:0; border-radius:20px; background:#fff; font-family:var(--display); font-weight:600; font-size:22px; color:var(--ink); box-shadow:0 4px 0 #f3d3e0; transition:transform .1s}
+.pad button:active{transform:translateY(3px); box-shadow:0 1px 0 #f3d3e0}
+.pad .ghost{background:transparent; box-shadow:none; font-size:15px; color:var(--ink-soft)}
+.msg{min-height:1.5em; margin:0; font-weight:700; color:var(--rose)}
+
+/* ---- 1 cake ---- */
+.cake-btn{border:0; background:none; padding:0}
+.cake{width:min(250px,64vw); height:auto; display:block; animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.flame{transform-origin:50% 100%; transform-box:fill-box; animation:flicker 1s ease-in-out infinite alternate}
+.flame:nth-of-type(2){animation-delay:.3s}.flame:nth-of-type(3){animation-delay:.6s}
+@keyframes flicker{0%{transform:scale(1) rotate(-3deg)}100%{transform:scale(.9,1.1) rotate(3deg)}}
+.blown .flame{animation:out .3s forwards}
+@keyframes out{to{transform:scale(0,.2); opacity:0}}
+.smoke{opacity:0}
+.blown .smoke{animation:smoke 1.6s ease-out .15s forwards}
+@keyframes smoke{0%{opacity:.8}100%{opacity:0; transform:translateY(-24px)}}
+.name-big{display:block; color:var(--rose); font-size:1.15em; transition:transform .4s}
+.blown .name-big{animation:wiggle .9s ease-in-out 2}
+@keyframes wiggle{25%{transform:rotate(-4deg) scale(1.08)}75%{transform:rotate(4deg) scale(1.08)}}
+.chip{border:0; background:#fff; border-radius:999px; padding:8px 14px; font-weight:700; font-size:14px; color:var(--ink-soft); box-shadow:0 3px 0 #f3d3e0}
+
+/* ---- 2 balloons ---- */
+.sky-b{position:relative; width:100%; height:min(330px,44vh)}
+.balloon{position:absolute; border:0; background:none; padding:0; width:64px; height:96px; animation:sway var(--t,3s) ease-in-out infinite alternate}
+.balloon .b{display:block; width:64px; height:78px; border-radius:50% 50% 48% 48% / 55% 55% 45% 45%; background:radial-gradient(circle at 30% 28%, rgba(255,255,255,.75) 0 10%, transparent 11%), var(--bc); box-shadow:inset -6px -8px 0 rgba(0,0,0,.08); position:relative}
+.balloon .b::after{content:""; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); border:6px solid transparent; border-bottom:8px solid var(--bc); border-top:0}
+.balloon .s{position:absolute; left:50%; top:80px; width:1.5px; height:30px; background:#d9a7bd}
+@keyframes sway{from{transform:translate(-4px,4px) rotate(-5deg)}to{transform:translate(4px,-8px) rotate(5deg)}}
+.balloon.popped{pointer-events:none; animation:popped .35s forwards}
+@keyframes popped{40%{transform:scale(1.35)}100%{transform:scale(0); opacity:0}}
+.sentence{display:flex; flex-wrap:wrap; justify-content:center; gap:6px 8px; min-height:80px; align-content:center}
+.sentence span{font-family:var(--display); font-weight:600; font-size:20px; padding:4px 10px; border-radius:12px; background:#fff; border:2px dashed #f5c6d6; color:transparent; min-width:44px; transition:all .3s}
+.sentence span.got{color:var(--ink); border-style:solid; border-color:var(--pink); animation:rise .5s cubic-bezier(.2,.9,.3,1.4)}
+
+/* ---- 3 photos ---- */
+.stack{position:relative; width:100%; height:min(470px,58vh)}
+.pol{position:absolute; left:50%; top:50%; margin:0; background:#fff; padding:10px 10px 6px; border-radius:6px; box-shadow:0 12px 28px rgba(91,44,69,.22); width:max-content; transform:translate(-50%,-50%) rotate(var(--r)); transition:transform .5s cubic-bezier(.3,.8,.3,1), opacity .3s; cursor:pointer; border:0}
+.pol img{display:block; width:auto; height:auto; max-width:min(300px,76vw); max-height:calc(min(470px,58vh) - 86px); border-radius:3px}
+.pol figcaption{width:0; min-width:100%; font-family:var(--hand); font-size:22px; line-height:1.15; padding:8px 2px 4px; color:var(--ink)}
+.pol.fly{transform:translate(-160%,-60%) rotate(-28deg); opacity:0}
+.counter{font-weight:700; color:var(--ink-soft); font-size:14px; margin:0}
+
+/* ---- 4 envelopes ---- */
+.envs{display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%}
+.env{position:relative; aspect-ratio:1.4; max-width:100%; border:0; border-radius:14px; background:var(--ec,#ffd8e6); overflow:hidden; box-shadow:0 6px 0 rgba(91,44,69,.12); transition:transform .2s}
+.env:nth-child(odd){animation:tilt 4s ease-in-out infinite}
+.env:nth-child(even){animation:tilt 4s ease-in-out infinite reverse}
+@keyframes tilt{50%{transform:rotate(-1.5deg) translateY(-2px)}}
+.env::after{content:""; position:absolute; left:0; right:0; top:0; height:58%; background:rgba(255,255,255,.55); clip-path:polygon(0 0,100% 0,50% 100%)}
+.env .seal{position:absolute; z-index:2; left:50%; top:58%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:17px; box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.env .lbl{position:absolute; z-index:2; left:6px; right:6px; bottom:6px; font-family:var(--hand); font-weight:700; font-size:clamp(17px,4.6vw,21px); line-height:1.05; color:var(--ink)}
+.env.read .seal::after{content:"✓"; position:absolute; right:-4px; top:-4px; width:16px; height:16px; border-radius:50%; background:var(--rose); color:#fff; font-size:10px; display:grid; place-items:center}
+.env.wide{grid-column:1 / -1; aspect-ratio:2.8}
+
+.sheet{position:fixed; inset:0; z-index:50; display:grid; place-items:center; background:rgba(91,44,69,.35); backdrop-filter:blur(5px);
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.letter{position:relative; width:min(440px,100%); max-height:100%; overflow:auto; background:var(--cream); border-radius:22px; padding:28px 22px 20px; box-shadow:0 20px 50px rgba(91,44,69,.3); animation:open .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes open{from{transform:translateY(60px) scale(.7) rotate(-6deg); opacity:0}}
+.letter h3{font-family:var(--display); font-weight:600; font-size:20px; margin:0 0 10px; color:var(--rose); padding-right:30px}
+.letter p{font-family:var(--hand); font-size:24px; line-height:1.3; margin:0 0 10px}
+.letter img{display:block; max-width:100%; height:auto; margin:4px auto 14px; border-radius:10px; border:6px solid #fff; box-shadow:0 6px 16px rgba(91,44,69,.18); transform:rotate(-1.5deg)}
+.close{position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:50%; border:0; background:#ffe2ec; color:var(--rose); font-size:22px; line-height:1}
+
+/* ---- 5 scratch ---- */
+.cards{display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%}
+.card{position:relative; aspect-ratio:1/1.05; max-width:100%; border-radius:20px; background:#fff; overflow:hidden; box-shadow:0 6px 0 rgba(91,44,69,.1); border:3px dashed var(--pink)}
+.card .inner{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:12px; gap:4px}
+.card .big{font-size:32px; line-height:1}
+.card .what{font-family:var(--display); font-weight:600; font-size:17px; line-height:1.15}
+.card .fine{font-size:12px; color:var(--ink-soft); line-height:1.3; font-weight:600}
+.card canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none; transition:opacity .6s}
+.card canvas.gone{opacity:0; pointer-events:none}
+
+/* ---- 6 star sky ---- */
+.skycard{width:100%; max-width:100%; aspect-ratio:1; background:var(--night); border-radius:28px; padding:10px; box-shadow:0 10px 0 #d8c8ff}
+#sky{width:100%; height:100%; display:block}
+
+/* ---- 7 gift ---- */
+.giftwrap{position:relative; width:100%; height:min(360px,48vh); display:grid; place-items:center}
+.gift{border:0; background:none; padding:0; position:relative; width:170px; height:170px}
+.gift .box{position:absolute; left:15px; right:15px; bottom:0; height:110px; background:var(--pink); border-radius:12px; box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.gift .lid{position:absolute; left:4px; right:4px; top:32px; height:38px; background:var(--rose); border-radius:10px; transition:transform .7s cubic-bezier(.3,1.6,.5,1); z-index:2}
+.gift .rib-v{position:absolute; left:50%; transform:translateX(-50%); width:24px; top:32px; bottom:0; background:var(--butter); z-index:3}
+.gift .bow{position:absolute; left:50%; top:4px; transform:translateX(-50%); width:84px; height:36px; z-index:4; transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.gift .bow::before,.gift .bow::after{content:""; position:absolute; top:4px; width:38px; height:30px; border:8px solid var(--butter); border-radius:50% 50% 50% 50%}
+.gift .bow::before{left:0; transform:rotate(-18deg)}
+.gift .bow::after{right:0; transform:rotate(18deg)}
+.gift.s1{animation:shake .5s}
+.gift.s2{animation:shake .35s 2}
+.gift.opened .lid{transform:translate(70px,-150px) rotate(40deg)}
+.gift.opened .bow{transform:translate(-160%,-170px) rotate(-50deg)}
+.gift.opened .rib-v{top:70px}
+.gift.gone{transition:opacity .5s, transform .5s; opacity:0; transform:scale(.6)}
+.err{position:absolute; z-index:6; width:min(290px,86%); background:#fff; border-radius:12px; box-shadow:0 16px 40px rgba(0,0,0,.25); overflow:hidden; text-align:left; animation:open .3s; font-family:system-ui, sans-serif}
+.err .t{background:#e8e8ee; padding:6px 10px; font-size:12px; color:#444; display:flex; gap:6px; align-items:center}
+.err .t i{width:10px; height:10px; border-radius:50%; background:#ff5f57; display:inline-block}
+.err .t i:nth-child(2){background:#febc2e}.err .t i:nth-child(3){background:#28c840}
+.err .b{padding:14px; font-size:14px; color:#222; line-height:1.4}
+.err .b strong{display:block; font-size:15px; margin-bottom:4px}
+.err.glitch{animation:glitch .5s steps(2) infinite}
+@keyframes glitch{0%{transform:translate(2px,-1px); filter:hue-rotate(0)}50%{transform:translate(-3px,2px); filter:hue-rotate(90deg)}100%{transform:translate(1px,1px)}}
+.heart{position:absolute; inset:0; pointer-events:none}
+.heart .mini{position:absolute; left:50%; top:50%; background:#fff; padding:3px; border-radius:4px; box-shadow:0 4px 10px rgba(91,44,69,.25); opacity:0; transition:transform 1s cubic-bezier(.2,1.3,.4,1), opacity .4s}
+.heart .mini img{display:block; width:auto; height:auto; max-width:46px; max-height:46px}
+.heart.show .mini{opacity:1}
+.big-reveal{font-family:var(--display); font-weight:600; font-size:clamp(22px,6.4vw,28px); color:var(--rose); margin:0; opacity:0; transform:scale(.6); transition:all .6s cubic-bezier(.2,1.4,.4,1)}
+.big-reveal.show{opacity:1; transform:none}
+
+/* ---- 8 letter ---- */
+.final{position:relative; width:100%; background:var(--cream); border-radius:24px; padding:30px 22px 22px; box-shadow:0 8px 0 #ffd0df; text-align:left}
+.final::before{content:""; position:absolute; top:-12px; left:50%; width:100px; height:26px; transform:translateX(-50%) rotate(-3deg); background:rgba(203,184,255,.8); border-radius:4px}
+.final p{font-family:var(--hand); font-size:23px; line-height:1.32; margin:0 0 12px}
+.final .sign{text-align:right; font-size:30px; color:var(--rose); margin:6px 0 0; font-weight:700}
+
+#confetti{position:fixed; inset:0; pointer-events:none; z-index:60; width:100%; height:100%}
+@media (max-width:370px){ .pad{grid-template-columns:repeat(3,58px)} .pad button{height:52px} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important} }
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+<meta property="og:title" content="Happy Birthday Tanya 🎂">
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<div id="app">
+  <div class="float" id="float" aria-hidden="true"></div>
+
+  <main class="deck" id="deck">
+
+    <!-- 0 · lock -->
+    <section class="slide active" data-name="lock" aria-label="Secret lock">
+      <div class="in">
+        <span class="tag rise">top secret</span>
+        <div class="lock rise" id="lockicon" style="--d:1">🔒</div>
+        <h2 class="rise" style="--d:2">This page is only for <span class="hl">one</span> person</h2>
+        <p class="sub rise" style="--d:3">enter the password to prove it's you<br>hint: your birthday 🎂 (DD MM)</p>
+        <div class="pins rise" id="pins" style="--d:4"><b></b><b></b><b></b><b></b></div>
+        <div class="pad rise" id="pad" style="--d:5"></div>
+        <p class="msg" id="lockmsg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 1 · cake -->
+    <section class="slide" data-name="cake" aria-label="Birthday cake">
+      <div class="in" id="cakeslide">
+        <p class="hand rise" style="color:var(--ink-soft)">heyy you ♡</p>
+        <h1 class="rise" style="--d:1">Happy Birthday <span class="name-big">Tanya!</span></h1>
+        <button class="cake-btn rise" id="cake" style="--d:2" aria-label="Blow out the candles">
+          <svg class="cake" viewBox="0 0 260 220" aria-hidden="true">
+            <rect x="82" y="50" width="11" height="42" rx="5" fill="#a9d8ff"/>
+            <rect x="124" y="42" width="12" height="50" rx="5" fill="#b9eedb"/>
+            <rect x="167" y="50" width="11" height="42" rx="5" fill="#cbb8ff"/>
+            <path class="flame" d="M87.5 48 C80 38 86 28 87.5 18 C90 28 96 38 87.5 48Z" fill="#ffb347"/>
+            <path class="flame" d="M130 40 C122 30 128 20 130 10 C132 20 138 30 130 40Z" fill="#ffb347"/>
+            <path class="flame" d="M172.5 48 C165 38 171 28 172.5 18 C175 28 181 38 172.5 48Z" fill="#ffb347"/>
+            <g class="smoke" fill="none" stroke="#c9b3c0" stroke-width="2.5" stroke-linecap="round">
+              <path d="M87 44 q-5 -8 0 -14 q5 -6 0 -12"/><path d="M130 36 q-5 -8 0 -14 q5 -6 0 -12"/><path d="M172 44 q-5 -8 0 -14 q5 -6 0 -12"/>
+            </g>
+            <rect x="44" y="90" width="172" height="54" rx="16" fill="#ffc9a6"/>
+            <path d="M44 104 q14.3 16 28.6 0 q14.3 16 28.6 0 q14.3 16 28.6 0 q14.3 16 28.6 0 q14.3 16 28.6 0 q14.3 16 28.6 0 v-2 a14 14 0 0 0 -14 -14 h-144 a14 14 0 0 0 -14 14z" fill="#fff"/>
+            <rect x="26" y="142" width="208" height="62" rx="18" fill="#ff8fb3"/>
+            <path d="M26 158 q17.3 16 34.6 0 q17.3 16 34.6 0 q17.3 16 34.6 0 q17.3 16 34.6 0 q17.3 16 34.6 0 q17.3 16 34.6 0 v-2 a16 16 0 0 0 -16 -16 h-176 a16 16 0 0 0 -16 16z" fill="#fff"/>
+            <g fill="#fff"><circle cx="64" cy="186" r="5"/><circle cx="104" cy="190" r="5"/><circle cx="144" cy="184" r="5"/><circle cx="184" cy="190" r="5"/></g>
+            <g fill="#ef5f8f"><circle cx="74" cy="124" r="3.5"/><circle cx="114" cy="128" r="3.5"/><circle cx="154" cy="122" r="3.5"/><circle cx="192" cy="128" r="3.5"/></g>
+            <ellipse cx="130" cy="210" rx="112" ry="8" fill="#5b2c45" opacity=".1"/>
+          </svg>
+        </button>
+        <p class="sub rise" id="cakehint" style="--d:3">close your eyes, make a wish… then tap the candles 🕯️</p>
+        <button class="chip" id="song" hidden>♪ play the song again</button>
+      </div>
+    </section>
+
+    <!-- 2 · balloons -->
+    <section class="slide" data-name="balloons" aria-label="Balloon game">
+      <div class="in">
+        <span class="tag rise">mini game</span>
+        <h2 class="rise" style="--d:1">Pop all the <span class="hl">balloons</span>!</h2>
+        <p class="sub rise" style="--d:2">each one is hiding a word 🤫</p>
+        <div class="sky-b rise" id="balloons" style="--d:3"></div>
+        <div class="sentence" id="sentence" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 3 · photos -->
+    <section class="slide" data-name="photos" aria-label="Photos">
+      <div class="in">
+        <span class="tag rise">a few favourites</span>
+        <div class="stack rise" id="stack" style="--d:1"></div>
+        <p class="counter" id="counter">tap the photo for the next one →</p>
+      </div>
+    </section>
+
+    <!-- 4 · envelopes -->
+    <section class="slide" data-name="letters" aria-label="Open when letters">
+      <div class="in">
+        <span class="tag rise">for later too</span>
+        <h2 class="rise" style="--d:1">Open when…</h2>
+        <p class="sub rise" style="--d:2">tap one. you can come back to these whenever.</p>
+        <div class="envs rise" id="envs" style="--d:3"></div>
+      </div>
+    </section>
+
+    <!-- 5 · scratch -->
+    <section class="slide" data-name="coupons" aria-label="Scratch coupons">
+      <div class="in">
+        <span class="tag rise">birthday coupons</span>
+        <h2 class="rise" style="--d:1">Scratch to <span class="hl">claim</span></h2>
+        <p class="sub rise" style="--d:2">rub them with your finger. screenshot to redeem 😄</p>
+        <div class="cards rise" id="cards" style="--d:3"></div>
+      </div>
+    </section>
+
+    <!-- 6 · sky -->
+    <section class="slide" data-name="sky" aria-label="Birthday sky">
+      <div class="in">
+        <span class="tag rise">2 december · 12:00 am</span>
+        <h2 class="rise" style="--d:1">The sky when <span class="hl">your day</span> began</h2>
+        <div class="skycard rise" style="--d:2"><canvas id="sky" role="img" aria-label="Star map of the sky at midnight on 2 December with Orion, Taurus, the Pleiades, Gemini and Sirius"></canvas></div>
+        <p class="hand rise" style="--d:3">all these stars were up there when your birthday started. none of them as bright tho ✨</p>
+      </div>
+    </section>
+
+    <!-- 7 · gift -->
+    <section class="slide" data-name="gift" aria-label="Surprise gift">
+      <div class="in">
+        <span class="tag rise">one last surprise</span>
+        <h2 class="rise" style="--d:1" id="gifttitle">There's a gift for you 🎁</h2>
+        <p class="sub rise" style="--d:2" id="giftsub">tap it to open</p>
+        <div class="giftwrap rise" style="--d:3" id="giftwrap">
+          <button class="gift" id="gift" aria-label="Open the gift">
+            <span class="box"></span><span class="lid"></span><span class="rib-v"></span><span class="bow"></span>
+          </button>
+          <div class="heart" id="heart" aria-hidden="true"></div>
+        </div>
+        <p class="big-reveal" id="reveal">a whole heart full of you 💕</p>
+      </div>
+    </section>
+
+    <!-- 8 · letter -->
+    <section class="slide" data-name="note" aria-label="Letter from Shreyansh">
+      <div class="in">
+        <span class="tag rise">from shreyansh</span>
+        <article class="final rise" style="--d:1">
+          <p>Happy birthday Tanya 🎂</p>
+          <p>so i didnt really know what to get you this time, so i made this instead. hope its not too cringe 😅</p>
+          <p>its been more than a year now and i dont think i say it enough, but im really glad you're in my life. you make normal days better. like genuinely.</p>
+          <p>i know i mess up sometimes and you get angry at me (fair, most of the time 😅). i feel bad every time, but i also try to be a little better every time. and honestly thats because of you.</p>
+          <p>and the seeing you off thing… nobody asks me to do it. i just like to. those last few minutes before you leave are kinda my favourite.</p>
+          <p>so ya. eat a lot today (i know you will), smile a lot, and dont let anyone spoil your mood. not even me.</p>
+          <p>happy birthday once again ✨</p>
+          <p class="sign">— Shreyansh</p>
+        </article>
+        <button class="chip rise" id="replay" style="--d:2">↺ start again from the cake</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bar" aria-label="Pages">
+    <button class="nav back off" id="back">← back</button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button class="nav next off" id="next">next →</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="letter">
+    <button class="close" id="close" aria-label="Close letter">×</button>
+    <h3 id="sheet-title"></h3>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const PHOTOS = [
+  {src:'img/p2.jpg', cap:'this smile. thats it, thats the caption', alt:'Tanya smiling in an orange kurta'},
+  {src:'img/p1.jpg', cap:'that "i know im cute" look 😌', alt:'Tanya glancing to the side, smiling'},
+  {src:'img/p3.jpg', cap:'jhumkas + bangles = full ethnic mode', alt:'Tanya with bangles and jhumkas'},
+  {src:'img/p5.jpg', cap:'hiding behind the phone like we wont notice', alt:'Tanya taking a mirror selfie'},
+  {src:'img/p6.jpg', cap:'at a waterfall. on her phone. classic tanya 🙄', alt:'Tanya by a river on her phone'},
+  {src:'img/p4.jpg', cap:'us ♡', alt:'Tanya and Shreyansh together'}
+];
+
+/* ---------- floating background ---------- */
+const fl = $('float'), sym = ['♡','✦','✿','♡','☁','✧'], cols = ['#ff8fb3','#cbb8ff','#ffc9a6','#a9d8ff','#ef5f8f','#b9eedb'];
+for (let i=0;i<16;i++){
+  const s = document.createElement('span'); s.textContent = sym[i%sym.length];
+  s.style.cssText = `left:${Math.random()*100}%;--s:${14+Math.random()*20}px;--c:${cols[i%cols.length]};--t:${14+Math.random()*12}s;--dl:${-Math.random()*20}s;--x:${(Math.random()-.5)*80}px`;
+  fl.appendChild(s);
+}
+
+/* ---------- sound (made in the browser, starts only after a tap) ---------- */
+let ac = null;
+function audio(){ try { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch(e){} return ac; }
+function tone(f, t0, dur, type='triangle', vol=.18){
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f; o.connect(g); g.connect(a.destination);
+  const t = a.currentTime + t0;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.01); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  o.start(t); o.stop(t+dur+.05);
+}
+function pop(){ const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type='square'; o.connect(g); g.connect(a.destination);
+  const t=a.currentTime; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(120,t+.12); g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.14); o.start(t); o.stop(t+.16); }
+function ding(){ tone(1046,0,.4,'sine',.15); tone(1568,.08,.5,'sine',.1); }
+function buzz(){ tone(160,0,.18,'sawtooth',.06); }
+const N = {G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
+const SONG = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+  ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+function song(){ let t = .1; const beat = .4; SONG.forEach(([n,d]) => { tone(N[n], t, d*beat+.5, 'sine', .16); tone(N[n]*2, t, .3, 'triangle', .04); t += d*beat; }); }
+
+/* ---------- confetti ---------- */
+const cv = $('confetti'), cx = cv.getContext('2d'); let parts = [], running = false;
+function sizeC(){ const d = devicePixelRatio||1; cv.width = innerWidth*d; cv.height = innerHeight*d; cx.setTransform(d,0,0,d,0,0); }
+sizeC(); addEventListener('resize', sizeC);
+const CC = ['#ff8fb3','#ef5f8f','#cbb8ff','#ffc9a6','#ffe59a','#a9d8ff','#b9eedb'];
+function burst(x, y, n=120, hearts=false){
+  if (reduce) n = Math.min(n, 25);
+  for (let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, s = 3+Math.random()*8;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:CC[i%CC.length],rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:0,h:hearts && Math.random()<.5}); }
+  if (!running){ running = true; requestAnimationFrame(tick); }
+}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  for (const p of parts){ p.vy += .22; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
+    if (p.h){ cx.font = `${p.r*2.4}px sans-serif`; cx.fillText('♥', -p.r, p.r); } else { cx.beginPath(); cx.ellipse(0,0,p.r/2,p.r/3.4,0,0,7); cx.fill(); }
+    cx.restore(); }
+  parts = parts.filter(p => p.y < innerHeight+40 && p.life < 420);
+  if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0,0,innerWidth,innerHeight); }
+}
+const rain = () => { for (let k=0;k<5;k++) setTimeout(() => burst(Math.random()*innerWidth, innerHeight*.2, 50, true), k*220); };
+
+/* ---------- slides ---------- */
+const slides = [...document.querySelectorAll('.slide')];
+const dots = $('dots'); slides.slice(1).forEach(() => dots.appendChild(document.createElement('i')));
+let cur = 0, unlocked = false;
+const done = new Set();
+function go(i){
+  if (i < 1 && unlocked) i = 1;
+  if (i < 0 || i >= slides.length) return;
+  slides.forEach((s,k) => { s.classList.toggle('active', k === i); s.classList.toggle('past', k < i); });
+  cur = i;
+  [...dots.children].forEach((d,k) => d.classList.toggle('on', k === i-1));
+  $('back').classList.toggle('off', i <= 1);
+  $('next').classList.toggle('off', i === 0 || i === slides.length-1);
+  $('next').textContent = i === slides.length-2 ? 'read my note →' : 'next →';
+  $('next').classList.toggle('ready', done.has(i));
+  slides[i].scrollTop = 0;
+  if (slides[i].dataset.name === 'sky') layoutSky();
+}
+function mark(i){ done.add(i); if (cur === i) $('next').classList.add('ready'); }
+$('next').onclick = () => { tone(880,0,.12,'sine',.08); go(cur+1); };
+$('back').onclick = () => { tone(660,0,.12,'sine',.08); go(cur-1); };
+addEventListener('keydown', e => { if (!$('sheet').hidden || cur === 0) return; if (e.key === 'ArrowRight') go(cur+1); if (e.key === 'ArrowLeft') go(cur-1); });
+$('replay').onclick = () => { go(1); };
+
+/* ---------- 0 lock ---------- */
+const PASS = '0212'; let typed = '', tries = 0;
+const pad = $('pad'), pins = $('pins'), lmsg = $('lockmsg');
+['1','2','3','4','5','6','7','8','9','clear','0','⌫'].forEach(k => {
+  const b = document.createElement('button'); b.textContent = k; b.id = 'key-' + (k==='⌫'?'del':k);
+  if (k === 'clear' || k === '⌫') b.className = 'ghost';
+  b.setAttribute('aria-label', k==='⌫' ? 'Delete' : k);
+  b.onclick = () => press(k); pad.appendChild(b);
+});
+addEventListener('keydown', e => { if (cur !== 0) return; if (/^\d$/.test(e.key)) press(e.key); if (e.key === 'Backspace') press('⌫'); });
+function drawPins(){ [...pins.children].forEach((p,k) => p.classList.toggle('f', k < typed.length)); }
+function press(k){
+  if (unlocked) return;
+  if (k === 'clear') typed = ''; else if (k === '⌫') typed = typed.slice(0,-1); else if (typed.length < 4) { typed += k; tone(600+typed.length*120,0,.1,'sine',.08); }
+  drawPins();
+  if (typed.length === 4){
+    if (typed === PASS){
+      unlocked = true; lmsg.textContent = "it's really you!! 🥳"; $('lockicon').textContent = '🔓'; $('lockicon').classList.add('open');
+      ding(); burst(innerWidth/2, innerHeight/2, 140, true);
+      setTimeout(() => go(1), 1100);
+    } else {
+      tries++; buzz(); pins.classList.add('bad'); $('lockicon').classList.add('shake');
+      lmsg.textContent = tries >= 3 ? "it's 0212, birthday girl 🙈" : (tries === 2 ? 'nope 🙈 day first, then month' : 'hmm thats not it 🤨 try again');
+      setTimeout(() => { typed = ''; drawPins(); pins.classList.remove('bad'); $('lockicon').classList.remove('shake'); }, 500);
+    }
+  }
+}
+
+/* ---------- 1 cake ---------- */
+const cakeSlide = $('cakeslide');
+$('cake').onclick = () => {
+  if (cakeSlide.classList.contains('blown')){ cakeSlide.classList.remove('blown'); $('cakehint').textContent = 'candles are back! make another wish 🕯️'; return; }
+  cakeSlide.classList.add('blown');
+  $('cakehint').textContent = 'yayyy!! 🎉 (tap again to relight)';
+  const r = $('cake').getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height*.25, 150);
+  setTimeout(() => { burst(innerWidth*.1, innerHeight*.35, 60); burst(innerWidth*.9, innerHeight*.35, 60); }, 300);
+  song(); $('song').hidden = false;
+  try { navigator.vibrate && navigator.vibrate([40,40,90]); } catch(e){}
+  mark(1);
+};
+$('song').onclick = song;
+
+/* ---------- 2 balloons ---------- */
+const WORDS = ['happy','birthday','to','the','biggest','foodie','i','know'];
+const BCOL = ['#ff8fb3','#cbb8ff','#ffc9a6','#a9d8ff','#b9eedb','#ffe59a','#ef5f8f','#ffb0c8'];
+const sent = $('sentence'), bwrap = $('balloons'); let got = 0;
+WORDS.forEach(() => sent.appendChild(document.createElement('span')));
+WORDS.forEach((w,i) => {
+  const b = document.createElement('button'); b.className = 'balloon'; b.id = 'balloon-'+i;
+  b.setAttribute('aria-label','Pop balloon ' + (i+1));
+  const col = i % 4, row = Math.floor(i/4);
+  b.style.cssText = `left:calc(${6 + col*24}% + ${row? 10:0}px); top:${row ? 52 : 6}%; --bc:${BCOL[i]}; --t:${2.4+Math.random()*1.6}s; animation-delay:${-Math.random()*3}s`;
+  b.innerHTML = '<span class="b"></span><span class="s"></span>';
+  b.onclick = () => {
+    if (b.classList.contains('popped')) return;
+    b.classList.add('popped'); pop();
+    const r = b.getBoundingClientRect(); burst(r.left+r.width/2, r.top+30, 24);
+    const slot = sent.children[got]; slot.textContent = WORDS[got]; slot.classList.add('got'); got++;
+    if (got === WORDS.length){ setTimeout(() => { sent.lastChild.textContent = 'know 🍕'; ding(); rain(); mark(2); }, 250); }
+  };
+  bwrap.appendChild(b);
+});
+
+/* ---------- 3 photo stack ---------- */
+const stack = $('stack'); let seen = 1;
+PHOTOS.slice(0,5).reverse().forEach((p,i) => {
+  const f = document.createElement('figure'); f.className = 'pol'; f.style.setProperty('--r', ((i%2?1:-1)*(1+Math.random()*4)).toFixed(1)+'deg');
+  f.tabIndex = 0; f.setAttribute('role','button'); f.setAttribute('aria-label','Next photo');
+  f.innerHTML = `<img src="${p.src}" alt="${p.alt}"><figcaption>${p.cap}</figcaption>`;
+  stack.appendChild(f);
+});
+function nextPhoto(){
+  const top = stack.lastElementChild; if (!top || top.classList.contains('fly')) return;
+  top.classList.add('fly'); tone(700,0,.1,'sine',.06);
+  setTimeout(() => { top.classList.remove('fly'); stack.prepend(top); }, 450);
+  seen++; $('counter').textContent = seen <= 5 ? `${seen} / 5 · tap for next` : 'one more round? 😄';
+  if (seen >= 5) mark(3);
+}
+stack.addEventListener('click', e => { if (e.target.closest('.pol') === stack.lastElementChild) nextPhoto(); });
+stack.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextPhoto(); } });
+
+/* ---------- 4 envelopes ---------- */
+const LETTERS = [
+  { label:"you're mad at me", icon:"😤", c:'#ffd8e6', title:"Open when you're mad at me", body:[
+    "ok so i probably did something dumb again. i know.",
+    "and i know you only get angry because you actually care. i always feel bad after, not gonna lie.",
+    "but i do try to be better every time. promise.",
+    "so before you scold me just remember im trying 😅 (ok fine, you can still scold me a little)"]},
+  { label:"you're leaving", icon:"👋", c:'#e7dcff', title:"Open when you're leaving", body:[
+    "you know how i always come to see you off?",
+    "its not because i have to. nobody asks me to. i just want to.",
+    "staying till the last minute and making sure you left safe is honestly one of my favourite small things.",
+    "so ya im gonna keep doing it. no complaints allowed."]},
+  { label:"you miss the good times", icon:"📸", c:'#ffe6cf', wide:true, title:"Open when you miss the good times", img:"img/p4.jpg", body:[
+    "remember this day? no plan, random selfie, just sitting there.",
+    "didnt know then it would become one of my favourite pics.",
+    "more days like this pls."]},
+  { label:"you're hungry", icon:"🍕", c:'#d9f5ea', title:"Open when you're hungry", body:[
+    "which is like… always 😂",
+    "go eat something nice right now. you deserve it.",
+    "and if you're feeling generous, share some with me. (you wont, i know)"]},
+  { label:"it's a bad day", icon:"🌧️", c:'#dcefff', title:"Open on a bad day", body:[
+    "bad days happen, even to strong people like you.",
+    "eat something good, sleep a bit, and then text me. i'll listen. i wont even argue this time.",
+    "you're doing way better than you think, tanya."]}
+];
+const envs = $('envs'), sheet = $('sheet'); let lastBtn = null, opened = new Set();
+LETTERS.forEach((L,i) => {
+  const b = document.createElement('button'); b.className = 'env' + (L.wide ? ' wide' : ''); b.id = 'env-'+i; b.style.setProperty('--ec', L.c);
+  b.setAttribute('aria-label','Open when ' + L.label);
+  b.innerHTML = `<span class="seal">${L.icon}</span><span class="lbl">open when ${L.label}</span>`;
+  b.onclick = () => { lastBtn = b; b.classList.add('read'); opened.add(i); tone(990,0,.25,'sine',.08);
+    $('sheet-title').textContent = L.title;
+    $('sheet-body').innerHTML = (L.img ? `<img src="${L.img}" alt="Tanya and Shreyansh together">` : '') + L.body.map(t => `<p>${t}</p>`).join('');
+    sheet.hidden = false; $('close').focus();
+    if (opened.size >= 2) mark(4);
+  };
+  envs.appendChild(b);
+});
+function closeLetter(){ sheet.hidden = true; lastBtn && lastBtn.focus(); }
+$('close').onclick = closeLetter;
+sheet.addEventListener('click', e => { if (e.target === sheet) closeLetter(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeLetter(); });
+
+/* ---------- 5 scratch ---------- */
+const COUPONS = [
+  { big:"🍰", what:"1 free treat", fine:"anything you want to eat. on me. (ok small limit)" },
+  { big:"🙏", what:"1 instant sorry", fine:"no arguing, no explaining. you win" },
+  { big:"👑", what:"1 day you decide", fine:"the place, the food, the plan. i just follow" },
+  { big:"🚉", what:"see-offs for life", fine:"any time you leave, i'll be there. as always" }
+];
+let scratched = 0;
+COUPONS.forEach((C,i) => {
+  const d = document.createElement('div'); d.className = 'card';
+  d.innerHTML = `<div class="inner"><div class="big">${C.big}</div><div class="what">${C.what}</div><div class="fine">${C.fine}</div></div><canvas id="scratch-${i}" tabindex="0" aria-label="Coupon ${i+1}, rub to reveal or press Enter"></canvas>`;
+  $('cards').appendChild(d); setupScratch(d.querySelector('canvas'), i);
+});
+function setupScratch(c, i){
+  const g = c.getContext('2d', {willReadFrequently:true}); let drawing = false, fin = false, moves = 0, lastW = 0;
+  const shades = [['#ff8fb3','#ffc2d6'],['#cbb8ff','#e6dcff'],['#ffc9a6','#ffe3cf'],['#a9d8ff','#d6ecff']][i];
+  function paint(){
+    const r = c.getBoundingClientRect(), d = devicePixelRatio||1; if (!r.width) return;
+    c.width = r.width*d; c.height = r.height*d; g.setTransform(d,0,0,d,0,0);
+    const gr = g.createLinearGradient(0,0,r.width,r.height); gr.addColorStop(0,shades[0]); gr.addColorStop(1,shades[1]);
+    g.fillStyle = gr; g.fillRect(0,0,r.width,r.height);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '16px sans-serif';
+    for (let y=14;y<r.height;y+=28) for (let x=(y/28%2)*14+8;x<r.width;x+=28) g.fillText('♡',x,y);
+    g.fillStyle = '#5b2c45'; g.textAlign = 'center'; g.font = '700 26px Caveat, cursive'; g.fillText('scratch me!', r.width/2, r.height/2+6);
+  }
+  paint(); document.fonts && document.fonts.ready.then(() => { if (!fin && !moves) paint(); });
+  const reveal = () => { if (fin) return; fin = true; c.classList.add('gone'); ding(); const r = c.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height/2, 50, true); if (++scratched >= 4) mark(5); };
+  function at(e){ const r = c.getBoundingClientRect(); const x = e.clientX-r.left, y = e.clientY-r.top;
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x,y,20,0,7); g.fill(); g.globalCompositeOperation = 'source-over';
+    if (++moves % 8 === 0) check(); }
+  function check(){ const dt = g.getImageData(0,0,c.width,c.height).data; let cl = 0, tot = 0;
+    for (let p=3;p<dt.length;p+=160){ tot++; if (dt[p] < 40) cl++; } if (cl/tot > .45) reveal(); }
+  c.addEventListener('pointerdown', e => { drawing = true; c.setPointerCapture(e.pointerId); at(e); });
+  c.addEventListener('pointermove', e => { if (drawing) at(e); });
+  c.addEventListener('pointerup', () => { drawing = false; check(); });
+  c.addEventListener('pointercancel', () => drawing = false);
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reveal(); } });
+  new ResizeObserver(() => { const w = c.getBoundingClientRect().width; if (!fin && !moves && Math.abs(w-lastW) > 1){ lastW = w; paint(); } }).observe(c);
+}
+
+/* ---------- 6 sky: real positions, midnight IST 2 Dec, lat 28.6N lon 77.2E ---------- */
+const LAT = 28.6, LON = 77.2, WHEN = Date.UTC(2026,11,1,18,30);
+const S = { Betelgeuse:[5.919,7.407,.5], Rigel:[5.242,-8.202,.13], Bellatrix:[5.419,6.35,1.64], Saiph:[5.796,-9.67,2.06], Alnitak:[5.679,-1.943,1.77], Alnilam:[5.604,-1.202,1.69], Mintaka:[5.533,-.299,2.23], Meissa:[5.585,9.934,3.39],
+  Aldebaran:[4.599,16.509,.85], Elnath:[5.438,28.608,1.65], ZetaTau:[5.627,21.143,3], Ain:[4.477,19.18,3.53], GammaTau:[4.33,15.628,3.65], DeltaTau:[4.382,17.543,3.76], LambdaTau:[4.011,12.49,3.4],
+  Alcyone:[3.791,24.105,2.87], Atlas:[3.819,24.053,3.6], Electra:[3.748,24.113,3.7], Maia:[3.763,24.368,3.9], Merope:[3.772,23.948,4.1], Taygeta:[3.754,24.467,4.3],
+  Pollux:[7.755,28.026,1.14], Castor:[7.577,31.888,1.58], Alhena:[6.629,16.399,1.93], Mebsuta:[6.732,25.131,3], Tejat:[6.383,22.514,2.87], Wasat:[7.335,21.982,3.5],
+  Capella:[5.278,45.998,.08], Menkalinan:[5.992,44.948,1.9], ThetaAur:[5.995,37.213,2.6], Hassaleh:[4.95,33.166,2.7],
+  Sirius:[6.752,-16.716,-1.46], Mirzam:[6.378,-17.956,1.98], Adhara:[6.977,-28.972,1.5], Wezen:[7.14,-26.393,1.83], Aludra:[7.401,-29.303,2.45], Procyon:[7.655,5.225,.34], Gomeisa:[7.453,8.289,2.9],
+  Mirfak:[3.405,49.861,1.79], Algol:[3.136,40.956,2.1], DeltaPer:[3.715,47.788,3], GammaPer:[3.08,53.506,2.9], EpsPer:[3.964,40.01,2.9],
+  Schedar:[.675,56.537,2.24], Caph:[.153,59.15,2.28], GammaCas:[.945,60.717,2.15], Ruchbah:[1.43,60.235,2.7], Segin:[1.907,63.67,3.35],
+  Alpheratz:[.14,29.091,2.06], Mirach:[1.162,35.621,2.05], Almach:[2.065,42.33,2.1], DeltaAnd:[.655,30.861,3.27], Markab:[23.079,15.205,2.48], Scheat:[23.063,28.083,2.42], Algenib:[.221,15.184,2.83],
+  Hamal:[2.12,23.462,2], Sheratan:[1.911,20.808,2.64], Polaris:[2.53,89.264,1.98], Regulus:[10.139,11.967,1.35], Canopus:[6.399,-52.696,-.74], Menkar:[3.038,4.09,2.53], Diphda:[.727,-17.987,2.04] };
+const LINES = [['Betelgeuse','Bellatrix'],['Betelgeuse','Meissa'],['Meissa','Bellatrix'],['Betelgeuse','Alnitak'],['Bellatrix','Mintaka'],['Mintaka','Alnilam'],['Alnilam','Alnitak'],['Alnitak','Saiph'],['Mintaka','Rigel'],
+  ['LambdaTau','GammaTau'],['GammaTau','DeltaTau'],['DeltaTau','Ain'],['Ain','Elnath'],['GammaTau','Aldebaran'],['Aldebaran','ZetaTau'],['Castor','Mebsuta'],['Mebsuta','Tejat'],['Pollux','Wasat'],['Wasat','Alhena'],['Castor','Pollux'],
+  ['Capella','Menkalinan'],['Menkalinan','ThetaAur'],['ThetaAur','Elnath'],['Elnath','Hassaleh'],['Hassaleh','Capella'],['Mirzam','Sirius'],['Sirius','Wezen'],['Wezen','Adhara'],['Wezen','Aludra'],['Procyon','Gomeisa'],
+  ['GammaPer','Mirfak'],['Mirfak','DeltaPer'],['DeltaPer','EpsPer'],['Mirfak','Algol'],['Caph','Schedar'],['Schedar','GammaCas'],['GammaCas','Ruchbah'],['Ruchbah','Segin'],
+  ['Alpheratz','DeltaAnd'],['DeltaAnd','Mirach'],['Mirach','Almach'],['Markab','Scheat'],['Scheat','Alpheratz'],['Alpheratz','Algenib'],['Algenib','Markab'],['Hamal','Sheratan']];
+const LABELS = [['Orion','Alnilam',0,26],['Taurus','Aldebaran',-8,-14],['Pleiades','Alcyone',0,-14],['Gemini','Castor',0,-14],['Auriga','Capella',0,-14],['Sirius','Sirius',0,18],['Perseus','Mirfak',0,-14],['Cassiopeia','GammaCas',0,-14],['Polaris','Polaris',0,16]];
+function altaz(ra, dec){ const jd = WHEN/864e5 + 2440587.5, gmst = (280.46061837 + 360.98564736629*(jd-2451545)) % 360, H = (gmst + LON - ra*15)*Math.PI/180, d = dec*Math.PI/180, p = LAT*Math.PI/180;
+  return [Math.asin(Math.sin(d)*Math.sin(p) + Math.cos(d)*Math.cos(p)*Math.cos(H)), Math.atan2(-Math.sin(H)*Math.cos(d), Math.sin(d)*Math.cos(p) - Math.cos(d)*Math.sin(p)*Math.cos(H))]; }
+const sky = $('sky'), sg = sky.getContext('2d'); let seed = 2122; const rnd = () => (seed = seed*16807 % 2147483647)/2147483647;
+const faint = Array.from({length:240}, () => ({a:rnd()*Math.PI*2, r:Math.sqrt(rnd()), m:rnd(), ph:rnd()*6}));
+let pts = {}, R = 0, C = 0;
+function layoutSky(){ const w = sky.getBoundingClientRect().width; if (!w) return; const d = devicePixelRatio||1; sky.width = w*d; sky.height = w*d; sg.setTransform(d,0,0,d,0,0); C = w/2; R = w/2-20; pts = {};
+  for (const k in S){ const [alt,az] = altaz(S[k][0], S[k][1]); if (alt < 0) continue; const r = R*Math.tan((Math.PI/2-alt)/2); pts[k] = [C - r*Math.sin(az), C - r*Math.cos(az), S[k][2]]; } }
+function drawSky(t){ if (!C) return; const w = C*2; sg.clearRect(0,0,w,w);
+  const bg = sg.createRadialGradient(C,C,0,C,C,R); bg.addColorStop(0,'#433070'); bg.addColorStop(1,'#1d1436'); sg.fillStyle = bg; sg.beginPath(); sg.arc(C,C,R,0,7); sg.fill();
+  sg.strokeStyle = 'rgba(255,183,210,.5)'; sg.lineWidth = 1.5; sg.stroke();
+  faint.forEach(f => { const tw = reduce ? 1 : .55 + .45*Math.sin(t/800 + f.ph); sg.fillStyle = `rgba(255,240,248,${(.15+f.m*.3)*tw})`; sg.beginPath(); sg.arc(C+Math.cos(f.a)*f.r*R*.98, C+Math.sin(f.a)*f.r*R*.98, .5+f.m*.6, 0, 7); sg.fill(); });
+  sg.strokeStyle = 'rgba(203,184,255,.55)'; sg.lineWidth = 1;
+  LINES.forEach(([a,b]) => { const A = pts[a], B = pts[b]; if (A && B){ sg.beginPath(); sg.moveTo(A[0],A[1]); sg.lineTo(B[0],B[1]); sg.stroke(); } });
+  let i = 0; for (const k in pts){ const [x,y,m] = pts[k]; i++; const tw = reduce ? 1 : .85 + .15*Math.sin(t/450+i); const r = Math.max(1, 3.6-m*.7)*tw;
+    if (m < 1){ const gl = sg.createRadialGradient(x,y,0,x,y,r*4); gl.addColorStop(0,'rgba(255,200,225,.5)'); gl.addColorStop(1,'rgba(255,200,225,0)'); sg.fillStyle = gl; sg.beginPath(); sg.arc(x,y,r*4,0,7); sg.fill(); }
+    sg.fillStyle = '#fff'; sg.beginPath(); sg.arc(x,y,r,0,7); sg.fill(); }
+  sg.font = '600 11px Fredoka, sans-serif'; sg.textAlign = 'center'; sg.fillStyle = '#ffb3cc';
+  LABELS.forEach(([s,k,dx,dy]) => { const P = pts[k]; if (P) sg.fillText(s, P[0]+dx, P[1]+dy); });
+  sg.fillStyle = 'rgba(255,220,235,.8)'; sg.fillText('N', C, C-R-6); sg.fillText('S', C, C+R+14); sg.fillText('E', C-R-9, C+4); sg.fillText('W', C+R+9, C+4); }
+(function loop(t){ if (slides[cur] && slides[cur].dataset.name === 'sky') drawSky(t); requestAnimationFrame(loop); })(0);
+new ResizeObserver(layoutSky).observe(sky);
+mark(6);
+
+/* ---------- 7 gift (the prank + the real surprise) ---------- */
+const gift = $('gift'), gwrap = $('giftwrap'); let taps = 0, gdone = false;
+gift.onclick = () => {
+  if (gdone) return; taps++;
+  gift.classList.remove('s1','s2'); void gift.offsetWidth;
+  if (taps === 1){ gift.classList.add('s1'); tone(300,0,.15,'triangle',.1); $('giftsub').textContent = 'hmm… its stuck. tap again'; return; }
+  if (taps === 2){ gift.classList.add('s2'); tone(360,0,.15,'triangle',.12); tone(420,.15,.15,'triangle',.12); $('giftsub').textContent = 'HARDER!! 💪'; return; }
+  gdone = true; gift.classList.add('opened'); pop(); $('giftsub').textContent = 'opening…';
+  setTimeout(() => {
+    const e = document.createElement('div'); e.className = 'err';
+    e.innerHTML = '<div class="t"><i></i><i></i><i></i>&nbsp; gift.exe</div><div class="b"><strong>⚠️ gift.exe has stopped working</strong>error 404: gift not found.<br>please try again next year.</div>';
+    gwrap.appendChild(e); buzz(); setTimeout(buzz, 220); $('giftsub').textContent = 'wait what 😳';
+    setTimeout(() => e.classList.add('glitch'), 1300);
+    setTimeout(() => { e.remove(); $('gifttitle').innerHTML = 'jk!! <span class="hl">surprise</span> 😜'; $('giftsub').textContent = ''; gift.classList.add('gone'); heart(); }, 2300);
+  }, 650);
+};
+function heart(){
+  const h = $('heart'), box = h.getBoundingClientRect(), n = 18, sc = Math.min(box.width, box.height)/38;
+  for (let k=0;k<n;k++){
+    const t = k/n*Math.PI*2, x = 16*Math.pow(Math.sin(t),3), y = -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+    const p = PHOTOS[k % PHOTOS.length], m = document.createElement('div'); m.className = 'mini';
+    m.innerHTML = `<img src="${p.src}" alt="">`;
+    m.style.transform = 'translate(-50%,-50%) scale(.2)';
+    m.style.transitionDelay = (k*60)+'ms';
+    h.appendChild(m);
+    requestAnimationFrame(() => requestAnimationFrame(() => { m.style.transform = `translate(calc(-50% + ${x*sc}px), calc(-50% + ${y*sc - 6}px)) rotate(${(Math.random()-.5)*20}deg)`; }));
+  }
+  h.classList.add('show');
+  setTimeout(() => { $('reveal').classList.add('show'); song(); rain(); mark(7); }, n*60 + 600);
+}
+
+go(0);
+})();
+</script>
+
+</body>
+</html>
